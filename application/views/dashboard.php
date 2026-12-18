@@ -37,6 +37,7 @@
             <p class="text-muted mt-2">
                 Kamu berhasil login ke dalam sistem.
             </p>
+
         </div>
 
         <div class="dashboard-info">
@@ -57,21 +58,73 @@
 
         </div>
 
+        <div id="pesan"></div>
+
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
             <span class="text-muted" style="font-size: 12px;">
                 Authentication System | CodeIgniter 3
             </span>
 
-            <a href="<?= site_url('logout'); ?>" class="logout-btn">
-                Logout
-            </a>
+            <?= form_open('logout', ['id' => 'formLogout']); ?>
+
+                <button type="submit" id="btnLogout" class="logout-btn">
+                    Logout
+                </button>
+
+            <?= form_close(); ?>
 
         </div>
 
     </div>
 
 </div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+$(document).ready(function() {
+
+    $('#formLogout').submit(function(e) {
+        e.preventDefault();
+
+        $('#btnLogout')
+            .prop('disabled', true)
+            .text('Memproses...');
+
+        $.ajax({
+            url: '<?= site_url("logout"); ?>',
+            type: 'POST',
+            data: $(this).serialize(),
+            dataType: 'json',
+
+            success: function(res) {
+
+                if (res.status) {
+                    window.location.href = res.redirect;
+                } else {
+                    $('#pesan').text(res.pesan);
+
+                    $('#btnLogout')
+                        .prop('disabled', false)
+                        .text('Logout');
+                }
+            },
+
+            error: function() {
+
+                $('#pesan').text('Terjadi kesalahan saat logout.');
+
+                $('#btnLogout')
+                    .prop('disabled', false)
+                    .text('Logout');
+            }
+        });
+
+    });
+
+});
+</script>
 
 </body>
 </html>

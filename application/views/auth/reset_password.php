@@ -21,9 +21,9 @@
             Silakan buat password baru untuk akun Anda.
         </p>
 
-        <?= validation_errors('<div class="alert alert-danger">', '</div>'); ?>
+        <div id="pesan"></div>
 
-        <?= form_open(current_url()); ?>
+        <?= form_open(current_url(), ['id' => 'formResetPassword']); ?>
 
             <div class="mb-3">
                 <label class="form-label">Password Baru</label>
@@ -49,7 +49,7 @@
                 >
             </div>
 
-            <button type="submit" class="btn auth-btn w-100">
+            <button type="submit" class="btn auth-btn w-100" id="btnReset">
                 Simpan Password Baru
             </button>
 
@@ -63,6 +63,58 @@
 
     </div>
 </div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+$(document).ready(function() {
+
+    $('#formResetPassword').submit(function(e) {
+        e.preventDefault();
+
+        $('#btnReset')
+            .prop('disabled', true)
+            .text('Memproses...');
+
+        $('#pesan').empty();
+
+        $.ajax({
+            url: '<?= current_url(); ?>',
+            type: 'POST',
+            data: $(this).serialize(),
+            dataType: 'json',
+
+            success: function(res) {
+
+                $('#pesan').empty().append(
+                    $('<div>')
+                        .addClass('alert ' + (res.status ? 'alert-success' : 'alert-danger'))
+                        .text(res.pesan)
+                );
+
+                if (res.status && res.redirect) {
+                    setTimeout(function() {
+                        window.location.href = res.redirect;
+                    }, 1500);
+                }
+            },
+
+            error: function() {
+                $('#pesan').html(
+                    '<div class="alert alert-danger">Terjadi kesalahan pada server.</div>'
+                );
+            },
+
+            complete: function() {
+                $('#btnReset')
+                    .prop('disabled', false)
+                    .text('Simpan Password Baru');
+            }
+        });
+    });
+
+});
+</script>
 
 </body>
 </html>
