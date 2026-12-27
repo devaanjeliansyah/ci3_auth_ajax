@@ -8,18 +8,40 @@ class Auth extends CI_Controller
         redirect('login');
     }
 
+    // =========================
     // REGISTER
+    // =========================
     public function register()
     {
+        // Menampilkan halaman register
         if ($this->input->method(TRUE) !== 'POST') {
             $this->load->view('auth/register');
             return;
         }
 
-        $this->form_validation->set_rules('name', 'Nama', 'required|trim');
-        $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email');
-        $this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
-        $this->form_validation->set_rules('passconf', 'Konfirmasi Password', 'required|matches[password]');
+        $this->form_validation->set_rules(
+            'name',
+            'Nama',
+            'required|trim'
+        );
+
+        $this->form_validation->set_rules(
+            'email',
+            'Email',
+            'required|trim|valid_email'
+        );
+
+        $this->form_validation->set_rules(
+            'password',
+            'Password',
+            'required|min_length[6]'
+        );
+
+        $this->form_validation->set_rules(
+            'passconf',
+            'Konfirmasi Password',
+            'required|matches[password]'
+        );
 
         if ($this->form_validation->run() === FALSE) {
             $response = array(
@@ -29,7 +51,10 @@ class Auth extends CI_Controller
         } else {
             $email = $this->input->post('email', TRUE);
 
-            $existing = $this->db->get_where('users', array('email' => $email))->row();
+            $existing = $this->db->get_where(
+                'users',
+                array('email' => $email)
+            )->row();
 
             if ($existing) {
                 $response = array(
@@ -68,16 +93,28 @@ class Auth extends CI_Controller
             ->set_output(json_encode($response));
     }
 
+    // =========================
     // LOGIN
+    // =========================
     public function login()
     {
+        // Menampilkan halaman login
         if ($this->input->method(TRUE) !== 'POST') {
             $this->load->view('auth/login');
             return;
         }
 
-        $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email');
-        $this->form_validation->set_rules('password', 'Password', 'required');
+        $this->form_validation->set_rules(
+            'email',
+            'Email',
+            'required|trim|valid_email'
+        );
+
+        $this->form_validation->set_rules(
+            'password',
+            'Password',
+            'required'
+        );
 
         if ($this->form_validation->run() === FALSE) {
             $response = array(
@@ -87,7 +124,10 @@ class Auth extends CI_Controller
         } else {
             $email = $this->input->post('email', TRUE);
 
-            $user = $this->db->get_where('users', array('email' => $email))->row();
+            $user = $this->db->get_where(
+                'users',
+                array('email' => $email)
+            )->row();
 
             if ($user && password_verify(
                 $this->input->post('password'),
@@ -103,7 +143,7 @@ class Auth extends CI_Controller
                 $response = array(
                     'status' => true,
                     'pesan' => 'Login berhasil!',
-                    'redirect' => site_url('mahasiswa')
+                    'redirect' => site_url('dashboard')
                 );
             } else {
                 $response = array(
@@ -118,15 +158,22 @@ class Auth extends CI_Controller
             ->set_output(json_encode($response));
     }
 
+    // =========================
     // FORGOT PASSWORD
+    // =========================
     public function forgot_password()
     {
+        // Menampilkan halaman forgot password
         if ($this->input->method(TRUE) !== 'POST') {
             $this->load->view('auth/forgot_password');
             return;
         }
 
-        $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email');
+        $this->form_validation->set_rules(
+            'email',
+            'Email',
+            'required|trim|valid_email'
+        );
 
         if ($this->form_validation->run() === FALSE) {
             $response = array(
@@ -136,7 +183,10 @@ class Auth extends CI_Controller
         } else {
             $email = $this->input->post('email', TRUE);
 
-            $user = $this->db->get_where('users', array('email' => $email))->row();
+            $user = $this->db->get_where(
+                'users',
+                array('email' => $email)
+            )->row();
 
             if (!$user) {
                 $response = array(
@@ -149,10 +199,15 @@ class Auth extends CI_Controller
                 $this->db->where('id', $user->id);
                 $this->db->update('users', array(
                     'reset_token' => $token,
-                    'reset_expires_at' => date('Y-m-d H:i:s', strtotime('+1 hour'))
+                    'reset_expires_at' => date(
+                        'Y-m-d H:i:s',
+                        strtotime('+1 hour')
+                    )
                 ));
 
-                $reset_link = site_url('reset-password/' . $token);
+                $reset_link = site_url(
+                    'reset-password/' . $token
+                );
 
                 $response = array(
                     'status' => true,
@@ -167,14 +222,19 @@ class Auth extends CI_Controller
             ->set_output(json_encode($response));
     }
 
+    // =========================
     // RESET PASSWORD
+    // =========================
     public function reset_password($token = NULL)
     {
         if (!$token) {
             show_404();
         }
 
-        $user = $this->db->get_where('users', array('reset_token' => $token))->row();
+        $user = $this->db->get_where(
+            'users',
+            array('reset_token' => $token)
+        )->row();
 
         if (
             !$user ||
@@ -201,13 +261,23 @@ class Auth extends CI_Controller
             return;
         }
 
+        // Menampilkan halaman reset password
         if ($this->input->method(TRUE) !== 'POST') {
             $this->load->view('auth/reset_password');
             return;
         }
 
-        $this->form_validation->set_rules('password', 'Password Baru', 'required|min_length[6]');
-        $this->form_validation->set_rules('passconf', 'Konfirmasi Password', 'required|matches[password]');
+        $this->form_validation->set_rules(
+            'password',
+            'Password Baru',
+            'required|min_length[6]'
+        );
+
+        $this->form_validation->set_rules(
+            'passconf',
+            'Konfirmasi Password',
+            'required|matches[password]'
+        );
 
         if ($this->form_validation->run() === FALSE) {
             $response = array(
@@ -239,7 +309,9 @@ class Auth extends CI_Controller
             ->set_output(json_encode($response));
     }
 
+    // =========================
     // LOGOUT
+    // =========================
     public function logout()
     {
         if ($this->input->method(TRUE) !== 'POST') {
